@@ -10,7 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggle = document.getElementById("themeToggle");
   const savedTheme = localStorage.getItem("portfolio-theme-v4");
   const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const initialTheme = savedTheme || (systemPrefersDark ? "dark" : "light");
+  // Dark is the default for a first visit; a stored choice always wins.
+  const initialTheme = savedTheme || "dark";
 
   root.dataset.theme = initialTheme;
 
@@ -471,6 +472,21 @@ document.addEventListener("DOMContentLoaded", () => {
     startAuto();
   });
 
+  // Keep the filter chip counts in sync with the cards actually on the page
+  const syncFilterCounts = () => {
+    const cards = Array.from(projectCards);
+    filterButtons.forEach((btn) => {
+      const key = (btn.dataset.filter || "").toLowerCase();
+      const count = cards.filter((card) => {
+        const cats = (card.dataset.category || "").toLowerCase().split(/\s+/);
+        return key === "all" ? true : cats.includes(key);
+      }).length;
+      const badge = btn.querySelector("span");
+      if (badge) badge.textContent = String(count);
+    });
+  };
+  syncFilterCounts();
+
   // Apply initial filtering state
   applyFiltering();
 
@@ -617,8 +633,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Determine particle count based on screen width
     const particleCount = width < 768 ? 28 : 55;
-    const particles = [];
     const colors = ["#4ECDC4", "#FF6B6B", "#38bdf8", "#818cf8"];
+
+    // Cached glow sprites: one small bitmap per colour instead of a
+    // shadowBlur on every particle every frame, which is the expensive path.
+    const glowSprites = {};
+    colors.forEach((color) => {
+      const sprite = document.createElement("canvas");
+      const spriteSize = 48;
+      sprite.width = spriteSize;
+      sprite.height = spriteSize;
+      const sctx = sprite.getContext("2d");
+      if (!sctx) return;
+      const grad = sctx.createRadialGradient(
+        spriteSize / 2, spriteSize / 2, 0,
+        spriteSize / 2, spriteSize / 2, spriteSize / 2
+      );
+      grad.addColorStop(0, color);
+      grad.addColorStop(0.35, color);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      sctx.fillStyle = grad;
+      sctx.beginPath();
+      sctx.arc(spriteSize / 2, spriteSize / 2, spriteSize / 2, 0, Math.PI * 2);
+      sctx.fill();
+      glowSprites[color] = sprite;
+    });
+
+    const particles = [];
 
     for (let i = 0; i < particleCount; i++) {
       particles.push({
@@ -686,15 +727,11 @@ document.addEventListener("DOMContentLoaded", () => {
           p.alpha = p.baseAlpha;
         }
 
-        // Draw particle
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 6;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        // Draw particle from the cached glow sprite
+        const sprite = glowSprites[p.color] || glowSprites[colors[0]];
+        const drawSize = p.radius * 6;
+        ctx.globalAlpha = p.alpha * 0.85;
+        ctx.drawImage(sprite, p.x - drawSize / 2, p.y - drawSize / 2, drawSize, drawSize);
         ctx.globalAlpha = 1.0;
       }
 
