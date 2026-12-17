@@ -1494,6 +1494,7 @@ main {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--muted);
+  text-align: left;
   margin-bottom: 6px;
 }
 
