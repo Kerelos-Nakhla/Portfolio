@@ -2035,7 +2035,11 @@ main {
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.link-card--wide {
+  grid-column: 1 / -1;
 }
 
 .link-card-arrow {
