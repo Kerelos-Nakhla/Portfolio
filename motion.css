@@ -1,0 +1,566 @@
+/* ==========================================================================
+   MOTION LAYER — intro loader, editorial display type, scroll motion
+   Built from the reference reel (Dec 21 2026): 3-second loading screen that
+   types "hello", then the reel's editorial type + motion treatment.
+   Colors and section structure are unchanged; this file only adds motion.
+   ========================================================================== */
+
+:root {
+  --display-font: "Anton", "Space Grotesk", "DM Sans", sans-serif;
+  --script-font: "Caveat", "Segoe Script", cursive;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. INTRO LOADER — counter + ring, then "hello" types out, then curtain up
+   -------------------------------------------------------------------------- */
+
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--ink);
+  transition: transform 900ms var(--ease-curtain);
+  will-change: transform;
+  animation: intro-failsafe 1ms linear 8s forwards;
+}
+
+#intro::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.8;
+}
+
+.is-loaded #intro {
+  transform: translateY(-100%);
+}
+
+/* If the script never runs, the overlay still gets out of the way. */
+@keyframes intro-failsafe {
+  to { visibility: hidden; pointer-events: none; }
+}
+
+.intro-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+
+.intro-meter {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  transition: opacity 260ms ease, transform 420ms var(--ease-out-expo);
+}
+
+.intro-meter.is-done {
+  opacity: 0;
+  transform: translateY(-18px);
+}
+
+.intro-count {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: var(--display-font);
+  font-size: clamp(3.2rem, 10vw, 7rem);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-count .intro-pct {
+  font-size: 0.3em;
+  margin-top: 0.55em;
+  color: var(--accent);
+}
+
+.intro-ring {
+  width: 122px;
+  height: 122px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.intro-ring circle {
+  fill: none;
+  stroke-width: 3.2;
+}
+
+.intro-ring .intro-ring-track {
+  stroke: var(--line-strong);
+}
+
+.intro-ring .intro-ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 326.73;
+  stroke-dashoffset: 326.73;
+}
+
+.intro-hello {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.intro-hello.is-typing {
+  opacity: 1;
+}
+
+.intro-hello-text {
+  font-family: var(--script-font);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 11vw, 7rem);
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+
+.intro-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.72em;
+  margin-left: 6px;
+  background: var(--accent);
+  animation: intro-caret-blink 900ms steps(1, end) infinite;
+}
+
+@keyframes intro-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.intro-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 4vw, 48px);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. HERO — display name, script signature, orbit badge, scroll cue
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+}
+
+.hero-name {
+  display: block;
+  font-family: var(--display-font);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(2.7rem, 7vw, 5.4rem);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  text-wrap: balance;
+  transform-origin: left center;
+}
+
+.hero-tagline {
+  margin-top: 6px;
+}
+
+.hero-sign {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  font-family: var(--script-font);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  color: var(--accent);
+  transform: rotate(-4deg);
+  transform-origin: left bottom;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color var(--transition-fast);
+}
+
+.scroll-cue:hover {
+  color: var(--accent);
+}
+
+.scroll-cue svg {
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes cue-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+.orbit-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 134px;
+  height: 134px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  z-index: 3;
+}
+
+.orbit-badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: orbit-spin 24s linear infinite;
+}
+
+.orbit-badge text {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.orbit-badge .orbit-arrow {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 1.05rem;
+  color: var(--accent);
+  transition: transform 300ms var(--ease-out-expo), background 200ms ease;
+}
+
+.orbit-badge:hover .orbit-arrow {
+  transform: scale(1.08) rotate(45deg);
+  background: var(--accent-soft);
+}
+
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-badge svg,
+  .scroll-cue svg {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. MARQUEE STRIPS
+   -------------------------------------------------------------------------- */
+
+.marquee {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  padding: 16px 0;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee--reverse .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--display-font);
+  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.marquee-track i {
+  font-style: normal;
+  color: var(--accent);
+  padding: 0 0.42em;
+  font-size: 0.7em;
+}
+
+@keyframes marquee-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   4. EDITORIAL SECTION HEADINGS + CHAPTER WORDS
+   -------------------------------------------------------------------------- */
+
+.section {
+  position: relative;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+.section h2,
+.section-top h2 {
+  font-family: var(--display-font);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+}
+
+.chapter-word {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  font-family: var(--display-font);
+  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .chapter-word {
+    font-size: clamp(1.9rem, 9vw, 3rem);
+    opacity: 0.3;
+    top: 0;
+  }
+}
+
+/* Headline wipe-in, driven by the site's existing .reveal observer */
+.reveal h2 {
+  clip-path: inset(0 0 105% 0);
+  transition: clip-path 1000ms var(--ease-out-expo);
+}
+
+.reveal.is-visible h2 {
+  clip-path: inset(0 0 -12% 0);
+}
+
+/* --------------------------------------------------------------------------
+   5. ENTRANCE ANIMATIONS AFTER THE INTRO
+   -------------------------------------------------------------------------- */
+
+html.is-loading .hero-copy > *,
+html.is-loading .hero-profile,
+html.is-loading .hero-sign,
+html.is-loading .scroll-cue,
+html.is-loading .orbit-badge {
+  opacity: 0;
+}
+
+.is-loaded .hero-copy > * {
+  animation: hero-rise 950ms var(--ease-out-expo) both;
+}
+
+.is-loaded .hero-copy > *:nth-child(1) { animation-delay: 60ms; }
+.is-loaded .hero-copy > *:nth-child(2) { animation-delay: 140ms; }
+.is-loaded .hero-copy > *:nth-child(3) { animation-delay: 240ms; }
+.is-loaded .hero-copy > *:nth-child(4) { animation-delay: 330ms; }
+
+.is-loaded .hero-name {
+  animation: name-wipe 1150ms var(--ease-out-expo) both;
+  animation-delay: 140ms;
+}
+
+.is-loaded .hero-profile {
+  animation: hero-fade 1300ms var(--ease-out-expo) both;
+  animation-delay: 260ms;
+}
+
+.is-loaded .hero-sign {
+  animation: hero-fade 900ms ease both;
+  animation-delay: 620ms;
+}
+
+.is-loaded .scroll-cue,
+.is-loaded .orbit-badge {
+  animation: hero-fade 900ms ease both;
+  animation-delay: 760ms;
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes name-wipe {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(24px); }
+  to { opacity: 1; clip-path: inset(0 0 -12% 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-loading .hero-copy > *,
+  html.is-loading .hero-profile,
+  html.is-loading .hero-sign,
+  html.is-loading .scroll-cue,
+  html.is-loading .orbit-badge {
+    opacity: 1;
+  }
+  .is-loaded .hero-copy > *,
+  .is-loaded .hero-name,
+  .is-loaded .hero-profile,
+  .is-loaded .hero-sign,
+  .is-loaded .scroll-cue,
+  .is-loaded .orbit-badge {
+    animation: none;
+  }
+  .reveal h2 { clip-path: none; }
+}
+
+/* --------------------------------------------------------------------------
+   6. CURSOR SPOTLIGHT (fine pointers only)
+   -------------------------------------------------------------------------- */
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: width 180ms ease, height 180ms ease, margin 180ms ease,
+              opacity 200ms ease, border-color 180ms ease;
+}
+
+.cursor-ring.is-on {
+  opacity: 0.55;
+}
+
+.cursor-ring.is-hot {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  opacity: 0.9;
+  border-color: var(--accent-2);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-ring { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   7. LIGHT THEME TOUCHES
+   -------------------------------------------------------------------------- */
+
+[data-theme="light"] .marquee {
+  background: var(--surface-2);
+}
+
+[data-theme="light"] .orbit-badge .orbit-arrow {
+  background: var(--surface);
+}
+
+/* --------------------------------------------------------------------------
+   8. MOBILE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .hero-sign {
+    display: none;
+  }
+
+  .scroll-cue {
+    position: static;
+    transform: none;
+    margin: 28px auto 0;
+  }
+
+  .orbit-badge {
+    display: none;
+  }
+
+  .intro-ring {
+    width: 84px;
+    height: 84px;
+  }
+}

@@ -12,7 +12,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
   <!-- SEO & Social Metadata -->
   <link rel="canonical" href="https://kerelos-nakhla.github.io/Portfolio/">
@@ -62,11 +62,36 @@
   }
   </script>
   <link rel="stylesheet" href="style.css?v=39.0">
+  <link rel="stylesheet" href="motion.css?v=1">
   <noscript>
     <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
   </noscript>
 </head>
 <body>
+
+  <!-- INTRO: 3-second counter + "hello", then the page rises (motion.js) -->
+  <div id="intro">
+    <div class="intro-stage">
+      <div class="intro-meter" id="introMeter">
+        <div class="intro-count"><span id="introNum">0</span><span class="intro-pct">%</span></div>
+        <svg class="intro-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="intro-ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="intro-ring-fill" id="introRing" cx="60" cy="60" r="52"></circle>
+        </svg>
+      </div>
+      <div class="intro-hello" id="introHello"><span class="intro-hello-text" id="introHelloText"></span><span class="intro-caret" aria-hidden="true"></span></div>
+    </div>
+    <div class="intro-meta"><span>Kerelos Nakhla</span><span>Loading</span></div>
+  </div>
+
+  <!-- Liquid warp filter used by the display name -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <filter id="liquidWarp" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence id="liquidTurb" type="fractalNoise" baseFrequency="0.006 0.0096" numOctaves="2" seed="7" result="noise"></feTurbulence>
+      <feDisplacementMap id="liquidDisp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
+  <noscript><style>#intro{display:none}.reveal h2{clip-path:none !important}</style></noscript>
   <!-- Scroll Progress Bar -->
   <div class="scroll-progress" aria-hidden="true"></div>
 
@@ -170,7 +195,31 @@
           </div>
         </div>
       </div>
+
+      <span class="hero-sign" aria-hidden="true">kerelos</span>
+
+      <a class="orbit-badge" href="#contact" aria-label="Open to freelance work, go to contact section">
+        <svg viewBox="0 0 124 124" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="orbitPath" d="M62,62 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"></path>
+          </defs>
+          <text><textPath href="#orbitPath" startOffset="0" textLength="286" lengthAdjust="spacing">Open to freelance work &#183; Data Analyst</textPath></text>
+        </svg>
+        <span class="orbit-arrow" aria-hidden="true">&#8599;</span>
+      </a>
+
+      <a class="scroll-cue" href="#about">
+        <span>Scroll to explore</span>
+        <svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true"><path d="M7 1v15M1 10l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
     </section>
+
+    <!-- MARQUEE: skills strip -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Data Analyst<i>&#10035;</i>Power BI<i>&#10035;</i>SQL<i>&#10035;</i>Python<i>&#10035;</i>DAX<i>&#10035;</i>ETL<i>&#10035;</i>Dashboards<i>&#10035;</i>Business Intelligence<i>&#10035;</i></span>
+      </div>
+    </div>
 
     <!-- SECTION 01: ABOUT (RESTORED EXACT INTRO) -->
     <section id="about" class="section split-section reveal">
@@ -1542,6 +1591,13 @@
       </div>
     </section>
 
+    <!-- MARQUEE: closing strip -->
+    <div class="marquee marquee--reverse" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Open to freelance work<i>&#10035;</i>Let's talk data<i>&#10035;</i>Reports that answer questions<i>&#10035;</i></span>
+      </div>
+    </div>
+
     <!-- SECTION 07: CONTACT SECTION -->
     <section id="contact" class="section contact-section reveal">
       <div class="contact-box">
@@ -1761,6 +1817,7 @@
   </div>
 
   <script src="script.js?v=30.0" defer></script>
+  <script src="motion.js?v=1" defer></script>
   <script src="analytics.js?v=1" defer></script>
 </body>
 </html>
