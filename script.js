@@ -519,14 +519,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modalTitle) modalTitle.textContent = projectName;
     if (modalSub)   modalSub.textContent   = lead;
 
-    if (driveEmbed) {
-      if (modalPlayer) { modalPlayer.pause(); modalPlayer.style.display = "none"; }
-      if (modalInteractive) modalInteractive.style.display = "none";
-      if (modalDrivePlayer) { modalDrivePlayer.src = driveEmbed; modalDrivePlayer.style.display = "block"; }
-    } else if (videoUrl || fallback) {
+    const stage = videoDemoModal.querySelector(".video-modal-screen");
+
+    if (videoUrl || fallback) {
+      // Self-hosted video: a native player keeps a true 16:9 / wide stage with
+      // nothing cropped, on phones as well as desktop. The Drive embed stays as
+      // a fallback if the file ever fails to load.
       if (modalDrivePlayer) { modalDrivePlayer.src = ""; modalDrivePlayer.style.display = "none"; }
-      if (modalPlayer) modalPlayer.style.display = "";
       if (modalInteractive) modalInteractive.style.display = "none";
+      if (modalPlayer) {
+        modalPlayer.style.display = "";
+        modalPlayer.poster = preview || "";
+        modalPlayer.dataset.driveFallback = driveEmbed || "";
+        if (stage) stage.style.setProperty("--demo-ar", modalPlayer.videoWidth ? modalPlayer.videoWidth + " / " + modalPlayer.videoHeight : "16 / 9");
+      }
 
       const src = videoUrl || fallback;
       if (modalSrc) { modalSrc.src = src; }
@@ -534,10 +540,16 @@ document.addEventListener("DOMContentLoaded", () => {
         modalPlayer.load();
         modalPlayer.play().catch(() => {});
       }
+    } else if (driveEmbed) {
+      if (modalPlayer) { modalPlayer.pause(); modalPlayer.style.display = "none"; }
+      if (modalInteractive) modalInteractive.style.display = "none";
+      if (stage) stage.style.setProperty("--demo-ar", "16 / 9");
+      if (modalDrivePlayer) { modalDrivePlayer.src = driveEmbed; modalDrivePlayer.style.display = "block"; }
     } else {
       if (modalDrivePlayer) { modalDrivePlayer.src = ""; modalDrivePlayer.style.display = "none"; }
       // Show interactive preview mode (no video available)
       if (modalPlayer) modalPlayer.style.display = "none";
+      if (stage) stage.style.setProperty("--demo-ar", "16 / 9");
       if (modalInteractive) modalInteractive.style.display = "flex";
       if (modalPreviewImg)  modalPreviewImg.src  = preview;
       if (modalPreviewTitle) modalPreviewTitle.textContent = projectName;
@@ -555,10 +567,33 @@ document.addEventListener("DOMContentLoaded", () => {
     videoDemoModal.classList.remove("active");
     videoDemoModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    if (modalPlayer) { modalPlayer.pause(); modalPlayer.currentTime = 0; }
+    if (modalPlayer) { modalPlayer.pause(); modalPlayer.currentTime = 0; modalPlayer.poster = ""; }
     if (modalSrc) modalSrc.src = "";
     if (modalDrivePlayer) { modalDrivePlayer.src = ""; modalDrivePlayer.style.display = "none"; }
   };
+
+  // Keep the stage exactly as wide as the video so nothing is cropped and no
+  // black bars sit above or below it, and fall back to the Drive embed if a
+  // self-hosted file ever fails to load.
+  const driveFallback = () => {
+    const embed = modalPlayer && modalPlayer.dataset.driveFallback;
+    if (!embed || !modalDrivePlayer || modalDrivePlayer.src === embed) return;
+    if (modalPlayer) { modalPlayer.pause(); modalPlayer.style.display = "none"; }
+    if (modalSrc) modalSrc.src = "";
+    modalDrivePlayer.src = embed;
+    modalDrivePlayer.style.display = "block";
+  };
+
+  if (modalSrc) modalSrc.addEventListener("error", driveFallback);
+  if (modalPlayer) {
+    modalPlayer.addEventListener("error", driveFallback);
+    modalPlayer.addEventListener("loadedmetadata", () => {
+      const stage = videoDemoModal && videoDemoModal.querySelector(".video-modal-screen");
+      if (stage && modalPlayer.videoWidth) {
+        stage.style.setProperty("--demo-ar", modalPlayer.videoWidth + " / " + modalPlayer.videoHeight);
+      }
+    });
+  }
 
   if (videoModalClose) videoModalClose.addEventListener("click", closeVideoModal);
   if (videoModalBack)  videoModalBack.addEventListener("click",  closeVideoModal);
