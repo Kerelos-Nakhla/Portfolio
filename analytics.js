@@ -1,7 +1,8 @@
-/* Anonymous visit counter — kerelos-nakhla.github.io/Portfolio
-   No cookies, no fingerprinting, no personal data, nothing visible on the page.
-   One random ID is kept in this browser's local storage so repeat visits update
-   the same row instead of adding a new one. Nothing is derived from the device. */
+/* Anonymous visit counter + interaction signals — kerelos-nakhla.github.io/Portfolio
+   No cookies, no fingerprinting, no personal data, nothing visible on the page,
+   no third-party scripts. One random ID is kept in this browser's local storage so
+   repeat visits update the same row instead of adding a new one. Nothing is derived
+   from the device. Everything below runs in the background and never blocks the page. */
 (function () {
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwah14_FNiiPWZJugB7rXMrGsxPshtLhiH4IIGrPe17h2FBbODVivD7AvPwb33tcFtH/exec';
@@ -54,7 +55,26 @@
   var tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
-  var payload = JSON.stringify({
+  function post(obj) {
+    var payload;
+    try { payload = JSON.stringify(obj); } catch (e) { return; }
+    try {
+      var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, blob)) return;
+    } catch (e) {}
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---- one page view (unchanged shape, v1) ---- */
+  post({
     id: id,
     page: location.pathname,
     source: source,
@@ -68,17 +88,101 @@
     v: 1
   });
 
+  /* ---- interaction signals (v2): which project was opened, which link was
+     clicked, and how long / how far the visit went. Same anonymous ID, no extra
+     data about the person, nothing rendered on the page. ---- */
   try {
-    var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
-    if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, blob)) return;
-  } catch (e) {}
-  try {
-    fetch(ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: payload
-    }).catch(function () {});
+    var sent = false;
+    var started = (window.performance && performance.now) ? performance.now() : Date.now();
+    var maxScroll = 0;
+    var hideTimer = null;
+
+    function event(kind, extra) {
+      var o = { kind: 'event', id: id, page: location.pathname, ev: kind, v: 2 };
+      if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; } }
+      post(o);
+    }
+
+    function depth() {
+      var doc = document.documentElement;
+      var h = Math.max(doc ? doc.scrollHeight : 0, document.body ? document.body.scrollHeight : 0);
+      var seen = (window.pageYOffset || doc.scrollTop || 0) + (window.innerHeight || 0);
+      if (h <= 0) return 0;
+      var pct = Math.round(seen / h * 100);
+      return pct > 100 ? 100 : (pct < 0 ? 0 : pct);
+    }
+
+    function onScroll() {
+      var d = depth();
+      if (d > maxScroll) maxScroll = d;
+    }
+
+    function finish() {
+      if (sent) return;
+      sent = true;
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var secs = Math.round((now - started) / 1000);
+      if (!(secs >= 1)) secs = 1;
+      if (secs > 7200) secs = 7200;
+      onScroll();
+      event('session', { secs: secs, scroll: maxScroll });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    document.addEventListener('click', function (e) {
+      try {
+        var el = e.target;
+        if (!el || !el.closest) { return; }
+
+        var demo = el.closest('[data-demo-project]');
+        if (demo) {
+          var card = demo.closest('.project-card');
+          var h3 = card ? card.querySelector('h3') : null;
+          var pname = (h3 && h3.textContent ? h3.textContent : (demo.getAttribute('data-demo-project') || '')).replace(/\s+/g, ' ').trim();
+          if (pname) { event('project', { name: pname.slice(0, 60) }); }
+          return;
+        }
+
+        var big = el.closest('.gallery-enlarge-btn');
+        if (big) {
+          var card2 = big.closest('.project-card');
+          var h32 = card2 ? card2.querySelector('h3') : null;
+          var pname2 = (h32 && h32.textContent ? h32.textContent : '').replace(/\s+/g, ' ').trim();
+          if (pname2) { event('project', { name: pname2.slice(0, 60) }); }
+          return;
+        }
+
+        var a = el.closest('a[href]');
+        if (!a) { return; }
+        var href = a.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#') { return; }
+        if (/^mailto:/i.test(href)) { event('link', { name: 'Email' }); return; }
+        if (/^tel:/i.test(href)) { event('link', { name: 'Phone' }); return; }
+        var abs;
+        try { abs = new URL(a.href, location.href); } catch (err) { return; }
+        if (abs.protocol !== 'http:' && abs.protocol !== 'https:') { return; }
+        var h = abs.hostname.toLowerCase().replace(/^www\./, '');
+        if (h === location.hostname.toLowerCase()) {
+          if (/\.pdf$/i.test(abs.pathname)) { event('link', { name: 'CV download' }); }
+          return;
+        }
+        if (/\.pdf$/i.test(abs.pathname)) { event('link', { name: 'CV download' }); return; }
+        if (h === 'github.com' || /\.github\.io$/.test(h)) { event('link', { name: 'GitHub' }); return; }
+        if (h === 'linkedin.com' || /\.linkedin\.com$/.test(h)) { event('link', { name: 'LinkedIn' }); return; }
+        event('link', { name: h.slice(0, 60) });
+      } catch (err) {}
+    }, true);
+
+    window.addEventListener('pagehide', finish);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        hideTimer = setTimeout(finish, 5000);
+      } else if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    });
   } catch (e) {}
 })();
