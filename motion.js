@@ -12,7 +12,7 @@
 
   /* ----------------------------------------------------------------------
      1. Intro: "hello" typed, then curtain.
-        hello 0.12s - 0.52s | curtain at 1.6s
+        hello 0.12s - 1.0s | curtain at 1.65s
      ---------------------------------------------------------------------- */
 
   var intro = document.getElementById("intro");
@@ -44,7 +44,7 @@
       i += 1;
       helloText.textContent = word.slice(0, i);
       if (i >= word.length) window.clearInterval(timer);
-    }, 80);
+    }, 170);
   }
 
   function runIntro() {
@@ -60,7 +60,7 @@
 
     root.classList.add("is-loading");
     window.setTimeout(typeHello, 120);
-    window.setTimeout(revealSite, 1600);
+    window.setTimeout(revealSite, 1650);
   }
 
   // Safety: never leave a visitor behind the curtain.
