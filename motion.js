@@ -11,18 +11,14 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ----------------------------------------------------------------------
-     1. Intro: 0-100 counter with ring, then "hello" typed, then curtain.
-        Counter 0.0s - 1.8s | hello 1.85s - 2.75s | curtain at 3.0s
+     1. Intro: "hello" typed, then curtain.
+        hello 0.12s - 0.52s | curtain at 1.6s
      ---------------------------------------------------------------------- */
 
   var intro = document.getElementById("intro");
-  var meter = document.getElementById("introMeter");
-  var num = document.getElementById("introNum");
-  var ring = document.getElementById("introRing");
   var hello = document.getElementById("introHello");
   var helloText = document.getElementById("introHelloText");
 
-  var RING_LENGTH = 326.73;
   var revealed = false;
 
   function revealSite() {
@@ -43,17 +39,16 @@
     if (!hello || !helloText) return;
     var word = "hello";
     var i = 0;
-    if (meter) meter.classList.add("is-done");
     hello.classList.add("is-typing");
     var timer = window.setInterval(function () {
       i += 1;
       helloText.textContent = word.slice(0, i);
       if (i >= word.length) window.clearInterval(timer);
-    }, 170);
+    }, 80);
   }
 
   function runIntro() {
-    if (!intro || !num || !ring) {
+    if (!intro || !hello) {
       revealSite();
       return;
     }
@@ -64,24 +59,8 @@
     }
 
     root.classList.add("is-loading");
-    var start = null;
-    var duration = 1800;
-
-    function step(now) {
-      if (start === null) start = now;
-      var p = Math.min(1, (now - start) / duration);
-      var eased = 1 - Math.pow(1 - p, 3);
-      num.textContent = String(Math.round(eased * 100));
-      ring.style.strokeDashoffset = String(RING_LENGTH * (1 - eased));
-      if (p < 1) {
-        window.requestAnimationFrame(step);
-      } else {
-        window.setTimeout(typeHello, 50);
-      }
-    }
-
-    window.requestAnimationFrame(step);
-    window.setTimeout(revealSite, 3000);
+    window.setTimeout(typeHello, 120);
+    window.setTimeout(revealSite, 1600);
   }
 
   // Safety: never leave a visitor behind the curtain.
