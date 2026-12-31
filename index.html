@@ -451,7 +451,7 @@
       <div class="project-controls">
         <div class="project-filters" role="group" aria-label="Filter projects">
           <button class="project-filter" data-filter="all" type="button">All Projects <span>12</span></button>
-          <button class="project-filter active" data-filter="featured" type="button">Featured <span>4</span></button>
+          <button class="project-filter active" data-filter="featured" type="button">Featured <span>5</span></button>
           <button class="project-filter" data-filter="powerbi" type="button">Power BI <span>9</span></button>
           <button class="project-filter" data-filter="excel" type="button">Excel <span>3</span></button>
         </div>
@@ -461,7 +461,7 @@
           <button class="project-search-clear" id="projectSearchClear" type="button" aria-label="Clear project search">×</button>
         </label>
       </div>
-      <p class="project-filter-status" id="projectFilterStatus" aria-live="polite">Featured · 4 projects shown</p>
+      <p class="project-filter-status" id="projectFilterStatus" aria-live="polite">Featured · 5 projects shown</p>
       
       <div class="project-list">
         <!-- PROJECT 01: NŌR -->
@@ -702,6 +702,72 @@
                 📂 Explore Dataset
               </a>
               <a class="action-btn action-btn-outline" href="https://raw.githubusercontent.com/Kerelos-Nakhla/Siemens-Dashboard/main/Dashboard%20Previews/Model.png" target="_blank" rel="noopener">
+                📐 Data Model
+              </a>
+            </div>
+          </div>
+        </article>
+        <!-- PROJECT 05: Vodafone Cash (Excel) -->
+        <article class="project-card reveal" data-project="vodafone-cash" data-category="featured excel">
+          <div class="project-gallery-wrapper">
+            <div class="project-gallery" id="gallery-vodafone-cash" data-total="6" tabindex="0" role="region" aria-label="Vodafone Cash Dashboard Gallery">
+              <div class="gallery-slide active" data-caption="Overview — Part 1">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/1-%20Overview%20Page.png" alt="Vodafone Cash - Overview 1" loading="lazy" decoding="async">
+              </div>
+              <div class="gallery-slide" data-caption="Overview — Part 2">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/2-%20Overview%20Page.png" alt="Vodafone Cash - Overview 2" loading="lazy" decoding="async">
+              </div>
+              <div class="gallery-slide" data-caption="Problem — Cashback vs Fees">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/Problem%20Page.png" alt="Vodafone Cash - Problem" loading="lazy" decoding="async">
+              </div>
+              <div class="gallery-slide" data-caption="What-If — Policy Simulator">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/What-If%20Page.png" alt="Vodafone Cash - What-If" loading="lazy" decoding="async">
+              </div>
+              <div class="gallery-slide" data-caption="Data Model">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/Model.png" alt="Vodafone Cash - Model" loading="lazy" decoding="async">
+              </div>
+              <div class="gallery-slide" data-caption="Home">
+                <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/Home%20Page.png" alt="Vodafone Cash - Home" loading="lazy" decoding="async">
+              </div>
+              <button class="gallery-nav-btn prev" aria-label="Previous dashboard preview" type="button">&#8249;</button>
+              <button class="gallery-nav-btn next" aria-label="Next dashboard preview" type="button">&#8250;</button>
+              <div class="gallery-badge"><span class="current-idx">1</span> / 6 · <span class="current-caption">Overview — Part 1</span></div>
+            </div>
+          </div>
+          <div class="project-number">12</div>
+          <div class="project-info">
+            <p class="project-type">FINTECH ANALYTICS · EXCEL</p>
+            <h3>Vodafone Cash — Cashback vs Fee Economics</h3>
+            <p>Tested whether cashback earns its keep across 5,000 digital-wallet transactions. EGP 24.79M of product value returned EGP 125.9K in fees against EGP 253.3K of cashback, and 76% of transactions lost money. A what-if simulator reprices the cashback policy and saves EGP 174.2K.</p>
+            <div class="tags"><span>Excel</span><span>Power Pivot</span><span>DAX</span><span>What-If Analysis</span><span>KPI Framework</span></div>
+
+            <div class="project-kpi-strip">
+              <div class="kpi-chip"><span class="kpi-chip-val">EGP 24.79M</span><span class="kpi-chip-lbl">Product Value</span></div>
+              <div class="kpi-chip"><span class="kpi-chip-val">EGP 253.3K</span><span class="kpi-chip-lbl">Cashback Paid</span></div>
+              <div class="kpi-chip"><span class="kpi-chip-val">-EGP 127.3K</span><span class="kpi-chip-lbl">Net Revenue</span></div>
+              <div class="kpi-chip"><span class="kpi-chip-val">76%</span><span class="kpi-chip-lbl">Loss-Making Txns</span></div>
+            </div>
+
+            <div class="project-analysis">
+              <div><strong>Business question</strong><span>Does cashback cost the wallet more than fees earn, and what would a different cashback policy save?</span></div>
+              <div><strong>Verified signals</strong><span>5,000 transactions · EGP 125.9K fees · EGP 253.3K cashback · 76% of transactions lose money · EGP 174.2K potential saving</span></div>
+              <div><strong>Workflow</strong><span>Power Query → star schema in Power Pivot → DAX → dashboard pages → what-if policy simulator</span></div>
+            </div>
+
+            <div class="project-actions-bar">
+              <a class="action-btn action-btn-primary" href="https://github.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard#readme" target="_blank" rel="noopener">
+                📖 Case Study &amp; Analysis ↗
+              </a>
+              <button class="action-btn action-btn-demo" type="button" data-demo-project="Vodafone Cash — Cashback vs Fee Economics" data-demo-lead="5,000 digital-wallet transactions and a cashback policy simulator worth EGP 174.2K." data-preview="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/1-%20Overview%20Page.png" data-repo="https://github.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard" data-video="Assets/Demos/vodafone-demo.mp4" data-drive-embed="https://drive.google.com/file/d/1FZ1VTceGSq8hU1M4FxEh-vqxUvdYoOMH/preview">
+                🎬 Dashboard Demo
+              </button>
+              <a class="action-btn action-btn-secondary" href="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Vodafone%20Cash.xlsm" download>
+                📥 Download .xlsm
+              </a>
+              <a class="action-btn action-btn-outline" href="https://github.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/tree/main/Data" target="_blank" rel="noopener">
+                📂 Explore Dataset
+              </a>
+              <a class="action-btn action-btn-outline" href="https://raw.githubusercontent.com/Kerelos-Nakhla/Vodafone-Cash-Dashboard/main/Dashboard%20Previews/Model.png" target="_blank" rel="noopener">
                 📐 Data Model
               </a>
             </div>
@@ -1171,40 +1237,6 @@
                 📖 Case Study &amp; Analysis ↗
               </a>
               <a class="action-btn action-btn-outline" href="https://github.com/Kerelos-Nakhla/Flynas-Dashboard" target="_blank" rel="noopener">
-                📂 Explore Dataset
-              </a>
-            </div>
-          </div>
-        </article>
-        <!-- PROJECT 12: TRU (Excel) -->
-        <article class="project-card reveal" data-project="tru" data-category="excel">
-          <div class="project-gallery-wrapper">
-            <div class="project-gallery project-placeholder-gallery">
-              <div class="project-preview-placeholder">
-                <span class="placeholder-tag">EXCEL ANALYTICS</span>
-                <strong>TRU Digital Wallet</strong>
-                <small>Outlier Distributions · Payment Rails · Merchant Volume</small>
-              </div>
-            </div>
-          </div>
-          <div class="project-number">12</div>
-          <div class="project-info">
-            <p class="project-type">FINTECH ANALYTICS · EXCEL</p>
-            <h3>TRU Digital Wallet Analysis</h3>
-            <p>Explored digital-wallet revenue, fees, cashback, transaction behavior, payment methods, devices, geography, users, merchants, and statistical outliers.</p>
-            <div class="tags"><span>Excel</span><span>Statistical Analysis</span><span>Pivot Charts</span><span>Histograms</span><span>Box &amp; Whisker</span></div>
-            
-            <div class="project-analysis">
-              <div><strong>Business question</strong><span>Which users, payment behaviors, categories, devices, and locations drive wallet activity and revenue?</span></div>
-              <div><strong>Key signals</strong><span>Urban areas lead revenue · Android leads transaction volume · Bank Transfer is the most-used method</span></div>
-              <div><strong>Workflow</strong><span>Data cleaning → KPI analysis → category/payment/device analysis → distributions and outlier detection</span></div>
-            </div>
-
-            <div class="project-actions-bar">
-              <a class="action-btn action-btn-primary" href="https://github.com/Kerelos-Nakhla/TRU-Dashboard#readme" target="_blank" rel="noopener">
-                📖 Case Study &amp; Analysis ↗
-              </a>
-              <a class="action-btn action-btn-outline" href="https://github.com/Kerelos-Nakhla/TRU-Dashboard" target="_blank" rel="noopener">
                 📂 Explore Dataset
               </a>
             </div>
