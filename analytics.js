@@ -8,6 +8,17 @@
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwah14_FNiiPWZJugB7rXMrGsxPshtLhiH4IIGrPe17h2FBbODVivD7AvPwb33tcFtH/exec';
   if (!ENDPOINT || ENDPOINT.indexOf('__') === 0) return;
 
+ /* Visits made by the site owner's own assistant, while it checks the live page,
+    are not counted. Open the site once with ?pv_off=1 and this browser remembers
+    it (local storage key pv_off); self-identifying automation is skipped too.
+    Real visitors carry neither, so their visits count exactly as before. */
+ var off = false;
+ try {
+ if (/(^|[?&])pv_off=1(&|$)/.test(location.search)) { localStorage.setItem('pv_off', '1'); }
+ off = localStorage.getItem('pv_off') === '1';
+ } catch (e) { off = false; }
+ if (off || navigator.webdriver === true) return;
+
   var id;
   try { id = localStorage.getItem('pv_id'); } catch (e) { id = null; }
   if (!id || !/^[a-f0-9]{16}$/.test(id)) {
