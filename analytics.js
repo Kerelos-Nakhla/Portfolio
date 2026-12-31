@@ -10,12 +10,17 @@
 
  /* Visits made by the site owner's own assistant, while it checks the live page,
     are not counted. Open the site once with ?pv_off=1 and this browser remembers
-    it (local storage key pv_off); self-identifying automation is skipped too.
-    Real visitors carry neither, so their visits count exactly as before. */
+    it (a pv_off cookie, plus a local storage copy); self-identifying automation
+    is skipped too. Ordinary visitors never carry either, get no cookie from this
+    and are counted exactly as before. */
  var off = false;
  try {
- if (/(^|[?&])pv_off=1(&|$)/.test(location.search)) { localStorage.setItem('pv_off', '1'); }
- off = localStorage.getItem('pv_off') === '1';
+ off = document.cookie.indexOf('pv_off=1') !== -1 || localStorage.getItem('pv_off') === '1';
+ if (/(^|[?&])pv_off=1(&|$)/.test(location.search)) {
+ document.cookie = 'pv_off=1;path=/;max-age=31536000;samesite=lax';
+ try { localStorage.setItem('pv_off', '1'); } catch (e2) {}
+ off = true;
+ }
  } catch (e) { off = false; }
  if (off || navigator.webdriver === true) return;
 
